@@ -11,6 +11,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import type { Status } from "@/data/mock-data"
 import { Money } from "@/lib/currency"
 import { BUDGET_LABEL, SOURCE_LABEL, STATUS_LABEL, type Lead } from "@/lib/leads"
+import { AgentPanel } from "./agent-panel"
 import { TempBadge } from "./leads-table"
 
 export function LeadSheet({
@@ -99,6 +100,13 @@ export function LeadSheet({
                 ))}
               </section>
 
+              {lead.message && (
+                <section aria-label="ההודעה של הלקוח" className="flex flex-col gap-1">
+                  <h3 className="font-medium">מה הלקוח כתב</h3>
+                  <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{lead.message}</p>
+                </section>
+              )}
+
               <section aria-label="ציון AI" className="flex flex-col gap-2 rounded-md border p-3">
                 <div className="flex items-baseline justify-between">
                   <h3 className="flex items-center gap-1.5 font-medium">
@@ -133,6 +141,8 @@ export function LeadSheet({
                   </Alert>
                 )}
               </section>
+
+              {lead.agent && <AgentPanel agent={lead.agent} />}
 
               <Alert>
                 <ArrowLeftIcon />

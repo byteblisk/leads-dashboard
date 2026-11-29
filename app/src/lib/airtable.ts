@@ -1,4 +1,4 @@
-import type { Budget, RawLead, Source, Status } from "@/data/mock-data"
+import type { AgentResult, AgentStatus, Budget, RawLead, Source, Status } from "@/data/mock-data"
 import { BUDGET_LABEL, SOURCE_LABEL, STATUS_LABEL } from "@/lib/leads"
 
 // Reading Airtable records into leads (SPEC.md, "קריאת נתונים לא תקינים").
@@ -86,6 +86,23 @@ export function parseRecord(rec: AirtableRecord): RawLead | SkippedRecord {
     firstResponseHours: num(f.firstResponseHours),
     aiScore: num(f.aiScore),
     aiSummary: str(f.aiSummary),
+    message: str(f.message),
+    agent: parseAgent(f),
+  }
+}
+
+const AGENT_STATUSES: AgentStatus[] = ["ready", "needs_review", "duplicate", "failed"]
+
+// The lead follow-up agent's fields (SPEC.md, "סוכן מעקב לידים"). Null when the agent never ran.
+function parseAgent(f: Record<string, unknown>): AgentResult | null {
+  const status = str(f.agentStatus) as AgentStatus
+  if (!AGENT_STATUSES.includes(status)) return null
+  return {
+    status,
+    action: str(f.agentAction),
+    draft: str(f.agentDraft),
+    reason: str(f.agentReason),
+    runAt: date(f.agentRunAt),
   }
 }
 

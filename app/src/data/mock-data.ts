@@ -28,6 +28,20 @@ export interface RawLead {
   aiScore?: number | null
   /** Claude's short Hebrew summary of the lead. */
   aiSummary?: string
+  /** The customer's original message from the webhook. */
+  message?: string
+  /** Lead follow-up agent result (lesson 6). Missing until the agent ran on the lead. */
+  agent?: AgentResult | null
+}
+
+export type AgentStatus = "ready" | "needs_review" | "duplicate" | "failed"
+
+export type AgentResult = {
+  status: AgentStatus
+  action: string
+  draft: string
+  reason: string
+  runAt: string | null
 }
 
 function mulberry32(seed: number) {
