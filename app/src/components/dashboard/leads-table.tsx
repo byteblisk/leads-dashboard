@@ -10,7 +10,7 @@ import {
   useTable,
   type SortingState,
 } from "@tanstack/react-table"
-import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
+import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon, TriangleAlertIcon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -19,6 +19,7 @@ import { Money } from "@/lib/currency"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { SOURCE_LABEL, STATUS_LABEL, TEMP_LABEL, fmtDate, fmtNum, type Lead, type Temp } from "@/lib/leads"
 import { cn } from "@/lib/utils"
+import { AGENT_STATUS_LABEL } from "./agent-panel"
 
 const PAGE_SIZE = 20
 
@@ -59,12 +60,25 @@ const columns = col.columns([
   col.accessor((l) => l.aiScore ?? -1, {
     id: "aiScore",
     header: "ציון AI",
-    cell: ({ row }) =>
-      row.original.aiScore != null ? (
-        <span className="font-medium tabular-nums">{row.original.aiScore}</span>
-      ) : (
-        <span className="text-muted-foreground">-</span>
-      ),
+    cell: ({ row }) => {
+      const agent = row.original.agent
+      const flag = agent && (agent.status === "needs_review" || agent.status === "duplicate") ? AGENT_STATUS_LABEL[agent.status] : null
+      return (
+        <span className="inline-flex items-center gap-1">
+          {row.original.aiScore != null ? (
+            <span className="font-medium tabular-nums">{row.original.aiScore}</span>
+          ) : (
+            <span className="text-muted-foreground">-</span>
+          )}
+          {flag && (
+            <span title={"הסוכן: " + flag} className="inline-flex text-amber-600 dark:text-amber-400">
+              <TriangleAlertIcon className="size-3.5" aria-hidden />
+              <span className="sr-only">{"הסוכן: " + flag}</span>
+            </span>
+          )}
+        </span>
+      )
+    },
   }),
   col.accessor("name", { header: "שם", cell: ({ row }) => <span className="font-medium">{row.original.name}</span> }),
   col.accessor("company", { header: "עסק" }),

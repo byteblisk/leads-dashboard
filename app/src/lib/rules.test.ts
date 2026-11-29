@@ -138,6 +138,35 @@ describe("reading Airtable records (קריאת נתונים לא תקינים)",
     expect(leads).toHaveLength(1)
     expect(skipped.map((s) => s.reason)).toEqual(["חסר id", "תאריך יצירה חסר או לא תקין", "מקור לא מוכר", "סטטוס לא מוכר"])
   })
+
+  it("reads the lead agent's fields, and leaves them empty when the agent never ran (acceptance items 23, 24)", () => {
+    const { leads } = parseRecords([
+      {
+        id: "rec1",
+        fields: {
+          ...base,
+          message: "צריך קמפיין",
+          agentStatus: "needs_review",
+          agentAction: "להתקשר",
+          agentDraft: "היי",
+          agentReason: "חסר טלפון",
+          agentRunAt: "2026-11-29T12:00:00.000Z",
+        },
+      },
+      { id: "rec2", fields: { ...base, id: "L-2" } },
+      { id: "rec3", fields: { ...base, id: "L-3", agentStatus: "something" } },
+    ])
+    expect(leads[0].message).toBe("צריך קמפיין")
+    expect(leads[0].agent).toEqual({
+      status: "needs_review",
+      action: "להתקשר",
+      draft: "היי",
+      reason: "חסר טלפון",
+      runAt: "2026-11-29T12:00:00.000Z",
+    })
+    expect(leads[1].agent).toBeNull()
+    expect(leads[2].agent).toBeNull()
+  })
 })
 
 describe("new lead id and currency", () => {
